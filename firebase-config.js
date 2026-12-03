@@ -25,4 +25,4 @@ export const firebaseActif = Boolean(firebaseConfig.apiKey && firebaseConfig.pro
 export const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.12.2";
 
 // Adresse du site public
-export const SITE_URL = "https://kmauger18.github.io/kmauger/";
+export const SITE_URL = "https://kmauger.com/";

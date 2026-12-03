@@ -1,6 +1,6 @@
 // Couche de données : Firebase (Firestore + Authentication) ou mode démo (navigateur)
-import { firebaseConfig, firebaseActif, FIREBASE_SDK } from '../firebase-config.js?v=202612030950';
-import { TEXTES_ORIGINE, LIENS_ORIGINE, LIVRES_ORIGINE, PHOTOS_ORIGINE, ALBUMS_ORIGINE, CATEGORIES_ORIGINE, REALISATIONS_ORIGINE } from './donnees.js?v=202612030950';
+import { firebaseConfig, firebaseActif, FIREBASE_SDK } from '../firebase-config.js?v=202612031013';
+import { TEXTES_ORIGINE, LIENS_ORIGINE, LIVRES_ORIGINE, PHOTOS_ORIGINE, ALBUMS_ORIGINE, CATEGORIES_ORIGINE, REALISATIONS_ORIGINE } from './donnees.js?v=202612031013';
 
 export const COLLECTIONS = ['contenu', 'images', 'livres', 'albums', 'photos', 'projets', 'realisations', 'cosplays'];
 export const mode = firebaseActif ? 'firebase' : 'demo';
@@ -285,7 +285,9 @@ const ANCIENS_TEXTES = {
   accueil_image_tag: ['KMAUGER. — Creative universe', 'KMAUGER. — Univers créatif'],
   contact_bloc_titre: ['Let’s create\nsomething.', 'Créons quelque\nchose ensemble.'],
 };
-const VERSION_MAJ = 5;
+const VERSION_MAJ = 6;
+// v6 : sous-domaines (mijote., scriptorium.kmauger.com) dans les liens des projets
+const NOUVELLES_ADRESSES = [['https://kmauger18.github.io/mijote/', 'https://mijote.kmauger.com/'], ['https://kmauger18.github.io/Scriptorium/', 'https://scriptorium.kmauger.com/']];
 // v5 : textes réécrits (plus concrets) — remplacés seulement s'ils n'ont pas été personnalisés
 const TEXTES_V5_ANCIENS = {"accueil_eyebrow": "Univers créatif · Bienvenue", "accueil_titre": "Des idées.\n*Des univers.*\nUne signature.", "accueil_intro": "Je suis Kéliann Mauger. J’explore différentes formes de création, de l’écriture à l’image, du numérique au costume. Voici mon univers.", "accueil_bouton": "Découvrir mon univers", "accueil_image_tag": "KMAUGER. — Univers créatif", "accueil_citation": "« Créer, explorer, raconter. »", "accueil_citation_sous": "Une identité · Plusieurs passions", "accueil_univers_eyebrow": "Explorer", "accueil_univers_titre": "Mes univers", "accueil_chiffres_eyebrow": "En quelques chiffres", "accueil_edito_eyebrow": "Au-delà du portfolio", "accueil_edito": "Un espace pour présenter ce que je crée, partager ce qui m’inspire et faire découvrir les coulisses de chaque projet. Bienvenue dans mon monde.", "accueil_cta_titre": "Une idée, un projet,\n*une collaboration ?*", "accueil_cta_texte": "Parlons-en : chaque nouvelle rencontre est le début d’une nouvelle histoire.", "accueil_cta_bouton": "Me contacter", "apropos_eyebrow": "Derrière la signature", "apropos_titre": "Enchanté,\n*moi c’est Kéliann.*", "apropos_intro": "Créativité, curiosité et envie d’explorer différents moyens de donner vie aux idées.", "apropos_bloc_eyebrow": "Kéliann Mauger · KMAUGER.", "apropos_bloc_titre": "Plusieurs passions.\nUne même envie de créer.", "apropos_p1": "Je suis Kéliann Mauger. J’ai créé cet espace pour réunir les différents univers qui me passionnent : l’écriture, la photographie, la création numérique et le cosplay.", "apropos_p2": "KMAUGER. est à la fois un portfolio et un lieu de partage. J’y présente mes réalisations, mes expérimentations et les projets qui évoluent au fil du temps.", "apropos_chiffres_eyebrow": "En quelques chiffres", "apropos_valeurs_eyebrow": "Ce qui m’anime", "apropos_v1_titre": "Curiosité", "apropos_v1_texte": "Apprendre en faisant : chaque nouveau projet est l’occasion d’explorer un outil, une technique ou un genre.", "apropos_v2_titre": "Exigence", "apropos_v2_texte": "Soigner les détails, du choix d’un mot à l’alignement d’un pixel.", "apropos_v3_titre": "Partage", "apropos_v3_texte": "Montrer les coulisses autant que le résultat, pour inspirer et échanger.", "apropos_univers_eyebrow": "Mes univers", "contact_eyebrow": "Entrer en contact", "contact_titre": "Une idée ?\n*Parlons-en.*", "contact_intro": "Une question, une proposition, une collaboration ou simplement l’envie d’échanger autour d’un projet ? Retrouve-moi sur mes réseaux.", "contact_raisons_eyebrow": "Pourquoi m’écrire", "contact_r4_texte": "Un avis, une suggestion, ou juste l’envie de dire bonjour.", "contact_bloc_eyebrow": "Restons connectés", "contact_bloc_titre": "Créons quelque\nchose ensemble."};
 const CHAMPS_FICHE = ['lieu', 'themes', 'personnages', 'indices', 'extrait', 'citations', 'musique', 'playlist', 'coulisses', 'suite'];
@@ -350,6 +352,14 @@ export async function miseAJourContenu() {
     const champs = {};
     for (const [k, ancien] of Object.entries(TEXTES_V5_ANCIENS)) if (t[k] === ancien) champs[k] = TEXTES_ORIGINE[k];
     if (Object.keys(champs).length) ops.push({ type: 'merge', col: 'contenu', id: 'textes', data: champs });
+  }
+  if ((db.contenu.liens.majContenu || 0) < 6) {
+    const neuve = u => NOUVELLES_ADRESSES.reduce((v, [a, b]) => (v || '').startsWith(a) ? b + v.slice(a.length) : v, u);
+    for (const [id, r] of Object.entries(db.realisations)) {
+      const champs = {};
+      for (const k of ['lien', 'lien2']) if (r[k] && neuve(r[k]) !== r[k]) champs[k] = neuve(r[k]);
+      if (Object.keys(champs).length) ops.push({ type: 'merge', col: 'realisations', id, data: champs });
+    }
   }
   const unsplash = v => /images\.unsplash\.com/.test(v || '');
   for (const [id, p] of Object.entries(db.photos)) if (unsplash(p.apercu) && p.visible !== false) ops.push({ type: 'merge', col: 'photos', id, data: { visible: false } });

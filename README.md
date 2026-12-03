@@ -2,7 +2,7 @@
 
 Espace privé pour modifier le site [KMAUGER.](https://kmauger18.github.io/kmauger/) sans toucher au code : textes, images, livres, photos, projets, cosplays et liens. Même principe que l'espace de gestion de Normandy Soldiers Memory.
 
-🔐 **Adresse :** https://kmauger18.github.io/kmauger_gestion/
+🔐 **Adresse :** https://gestion.kmauger.com/
 
 ## Ce qu'on peut gérer
 

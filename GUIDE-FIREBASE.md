@@ -18,7 +18,7 @@ Si tu modifies `firestore.rules`, recolle-le dans **Firestore Database → Règl
 
 ## Premier démarrage
 
-1. Ouvrir l'espace de gestion : <https://kmauger18.github.io/kmauger_gestion/> et se connecter.
+1. Ouvrir l'espace de gestion : <https://gestion.kmauger.com/> et se connecter.
 2. Le tableau de bord indique « La base est vide » : cliquer sur **Importer le contenu du site**. Les textes, les liens, les 5 livres, les photos et les projets actuels arrivent dans la base.
 3. À partir de là, toute modification enregistrée apparaît sur le site public (recharger la page du site pour la voir).
 
